@@ -1,0 +1,203 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Professional Stopwatch App</title>
+
+  <style>
+    /* ----- RESET ----- */
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+      font-family: 'Poppins', sans-serif;
+    }
+
+    body {
+      height: 100vh;
+      background: linear-gradient(135deg, #0f0c29, #302b63, #24243e);
+      color: #fff;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+    }
+
+    h1 {
+      font-size: 2.2rem;
+      letter-spacing: 1px;
+      margin-bottom: 30px;
+      color: #ffcb05;
+      text-transform: uppercase;
+    }
+
+    /* ----- STOPWATCH CARD ----- */
+    .stopwatch {
+      background: rgba(255, 255, 255, 0.08);
+      border: 1px solid rgba(255, 255, 255, 0.15);
+      border-radius: 20px;
+      padding: 40px 50px;
+      text-align: center;
+      box-shadow: 0 8px 25px rgba(0, 0, 0, 0.4);
+      backdrop-filter: blur(15px);
+      transition: all 0.3s ease-in-out;
+    }
+
+    .stopwatch:hover {
+      transform: translateY(-5px);
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5);
+    }
+
+    /* ----- TIMER DISPLAY ----- */
+    .time {
+      font-size: 64px;
+      letter-spacing: 3px;
+      font-weight: 600;
+      margin-bottom: 25px;
+      color: #fff;
+      text-shadow: 0 0 20px rgba(255, 255, 255, 0.3);
+    }
+
+    /* ----- BUTTONS ----- */
+    .buttons {
+      display: flex;
+      justify-content: center;
+      gap: 20px;
+      flex-wrap: wrap;
+    }
+
+    button {
+      background: linear-gradient(135deg, #ffcb05, #ff6b6b);
+      color: #000;
+      border: none;
+      border-radius: 30px;
+      padding: 12px 25px;
+      font-size: 16px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.3s ease-in-out;
+    }
+
+    button:hover {
+      background: linear-gradient(135deg, #fff, #ffcb05);
+      transform: scale(1.05);
+    }
+
+    /* ----- LAPS SECTION ----- */
+    .laps {
+      margin-top: 25px;
+      text-align: left;
+      max-height: 150px;
+      overflow-y: auto;
+      scrollbar-width: thin;
+      padding-right: 10px;
+    }
+
+    .laps p {
+      font-size: 16px;
+      color: #eaeaea;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+      padding: 8px 0;
+    }
+
+    /* ----- FOOTER ----- */
+    footer {
+      position: absolute;
+      bottom: 15px;
+      font-size: 14px;
+      color: #ccc;
+      letter-spacing: 0.5px;
+    }
+
+    /* ----- RESPONSIVE DESIGN ----- */
+    @media (max-width: 600px) {
+      .stopwatch {
+        width: 90%;
+        padding: 30px 20px;
+      }
+
+      .time {
+        font-size: 48px;
+      }
+
+      button {
+        padding: 10px 18px;
+        font-size: 14px;
+      }
+    }
+  </style>
+</head>
+
+<body>
+  <h1>Stopwatch Web Application</h1>
+
+  <div class="stopwatch">
+    <div class="time" id="display">00:00:00</div>
+
+    <div class="buttons">
+      <button id="start">Start</button>
+      <button id="pause">Pause</button>
+      <button id="reset">Reset</button>
+      <button id="lap">Lap</button>
+    </div>
+
+    <div class="laps" id="laps"></div>
+  </div>
+
+  <footer>Developed by Prodigy Infotech | © 2025</footer>
+
+  <script>
+    let startTime = 0;
+    let elapsedTime = 0;
+    let timerInterval;
+    let running = false;
+
+    const display = document.getElementById('display');
+    const laps = document.getElementById('laps');
+
+    function updateTime() {
+      const currentTime = Date.now();
+      elapsedTime = currentTime - startTime;
+      const totalSeconds = Math.floor(elapsedTime / 1000);
+      const hours = String(Math.floor(totalSeconds / 3600)).padStart(2, '0');
+      const minutes = String(Math.floor((totalSeconds % 3600) / 60)).padStart(2, '0');
+      const seconds = String(totalSeconds % 60).padStart(2, '0');
+      display.textContent = `${hours}:${minutes}:${seconds}`;
+    }
+
+    document.getElementById('start').addEventListener('click', () => {
+      if (!running) {
+        startTime = Date.now() - elapsedTime;
+        timerInterval = setInterval(updateTime, 1000);
+        running = true;
+      }
+    });
+
+    document.getElementById('pause').addEventListener('click', () => {
+      if (running) {
+        clearInterval(timerInterval);
+        running = false;
+      }
+    });
+
+    document.getElementById('reset').addEventListener('click', () => {
+      clearInterval(timerInterval);
+      elapsedTime = 0;
+      running = false;
+      display.textContent = '00:00:00';
+      laps.innerHTML = '';
+    });
+
+    document.getElementById('lap').addEventListener('click', () => {
+      if (running) {
+        const lapTime = display.textContent;
+        const lap = document.createElement('p');
+        lap.textContent = `Lap ${laps.childElementCount + 1}: ${lapTime}`;
+        laps.appendChild(lap);
+      }
+    });
+  </script>
+</body>
+</html>
